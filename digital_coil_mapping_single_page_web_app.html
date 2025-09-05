@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crane Hoist Camera System with Digital Coil Mapping</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --panel:#111827ee; /* gray-900 */
+      --card:#0b1220; /* dark */
+      --muted:#94a3b8; /* slate-400 */
+      --accent:#22d3ee; /* cyan-400 */
+      --accent2:#a78bfa; /* violet-400 */
+      --good:#34d399; /* green-400 */
+      --warn:#f59e0b; /* amber-500 */
+      --bad:#ef4444; /* red-500 */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0c1222,#0b1020 60%,#090f1d);color:#e5e7eb;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial}
+    a{color:var(--accent)}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    header{
+      position:sticky;top:0;z-index:50;background:rgba(3,7,18,.6);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand .logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 180deg,var(--accent),var(--accent2));display:grid;place-items:center;box-shadow:0 8px 24px #22d3ee22}
+    .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+    .grid{display:grid;gap:16px}
+    @media(min-width:768px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+    @media(min-width:1024px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+    .card{background:linear-gradient(180deg,#0f172a,#0b1220);border:1px solid #1f2937;border-radius:18px;padding:18px;box-shadow:0 10px 30px #0006}
+    .card h2{margin:0 0 8px 0;font-size:18px}
+    .muted{color:var(--muted);font-size:14px}
+    .tag{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #243047;border-radius:999px;background:#0a1426;color:#c7d2fe;font-size:12px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#0a1426;border:1px solid #23314a;color:#93c5fd;font-size:12px}
+    .list{display:grid;gap:10px;margin:10px 0 0 0}
+    .list li{background:#0b1220;border:1px solid #1f2937;padding:10px;border-radius:12px}
+    .kpis{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+    .kpi{background:#0b1220;border:1px solid #1f2937;border-radius:16px;padding:16px;display:grid;gap:6px}
+    .kpi .val{font-weight:700;font-size:20px}
+
+    /* Map styles */
+    .map-wrap{display:grid;gap:16px}
+    .map-grid{display:grid;background:#0b1220;border:1px solid #1f2937;border-radius:16px;padding:12px;gap:8px}
+    .zone{border:1px dashed #334155;border-radius:12px;padding:10px}
+    .zone h3{margin:0 0 8px 0;font-size:16px;color:#93c5fd}
+    .cells{display:grid;gap:6px}
+    .row{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),1fr)}
+    .cell{position:relative;border:1px solid #23314a;border-radius:10px;min-height:54px;background:#0a1426;display:grid;place-items:center;font-size:12px;color:#94a3b8;cursor:pointer;transition:transform .08s ease}
+    .cell:hover{transform:translateY(-1px)}
+    .cell .badge{position:absolute;top:6px;left:6px;font-size:10px;opacity:.8}
+    .cell .stack{position:absolute;bottom:6px;right:6px;display:flex;gap:6px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .dot.l1{background:var(--accent)}
+    .dot.l2{background:var(--accent2)}
+    .occupied{outline:2px solid var(--accent);box-shadow:0 0 0 3px #22d3ee22 inset}
+    .occupied.two{outline-color:#c084fc}
+
+    /* Form */
+    form{display:grid;gap:12px}
+    .fields{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr))}
+    label{font-size:12px;color:#9ca3af}
+    select,input,button,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #243047;background:#0a1426;color:#e5e7eb}
+    button.primary{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#00111a;border:none;font-weight:700;cursor:pointer}
+    button.secondary{background:#0a1426;border:1px solid #243047;color:#c7d2fe;cursor:pointer}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* Video placeholder */
+    .video{background:#0b1220;border:1px solid #1f2937;border-radius:16px;display:grid;place-items:center;min-height:240px}
+    .video .glass{padding:24px;border-radius:16px;border:1px dashed #334155;background:#0a142688;text-align:center}
+
+    footer{margin:40px 0 20px 0;color:#64748b;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🎯</div>
+        <div>
+          <h1>Crane Hoist Camera System with Digital Coil Mapping</h1>
+          <div class="muted">CGL‑PRODUCTION • Owner: Rahul Kumawat • 05‑08‑2025</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="exportJson" class="secondary">Export JSON</button>
+        <button id="importJsonBtn" class="secondary">Import JSON</button>
+        <input type="file" id="importJsonFile" accept="application/json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid cols-2">
+      <section class="card">
+        <h2>Project Overview</h2>
+        <p class="muted">Camera system mounted on EOT crane hoist provides a live feed into the operator’s cabin, monitoring rigger signals & worker safety. A digital map of the coil yard enables manual addition and updating of coil locations for accurate tracking and inventory control.</p>
+        <div class="kpis" role="list">
+          <div class="kpi" aria-label="Live Video Feed">
+            <div class="muted">Live video feed</div>
+            <div class="val">In‑cabin display</div>
+          </div>
+          <div class="kpi" aria-label="Safety Monitoring">
+            <div class="muted">Safety monitoring</div>
+            <div class="val">Real‑time</div>
+          </div>
+          <div class="kpi" aria-label="Map Updates">
+            <div class="muted">Map updates</div>
+            <div class="val">Manual / dynamic</div>
+          </div>
+          <div class="kpi" aria-label="Traceability">
+            <div class="muted">Traceability</div>
+            <div class="val">Stored history</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Objectives</h2>
+        <ul class="list">
+          <li>Installation of camera system on EOT crane hoist.</li>
+          <li>Live video feed displayed in crane operator's cabin.</li>
+          <li>Enhanced worker safety through real‑time monitoring.</li>
+          <li>Integration of digital coil yard map with manual updating capability.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>System Components</h2>
+        <div class="grid cols-2">
+          <div>
+            <span class="tag">Hardware</span>
+            <ul class="list">
+              <li>High‑resolution camera mounted on EOT crane hoist</li>
+              <li>Display screen in crane operator's cabin</li>
+              <li>EOT crane structure & mounting brackets</li>
+              <li>Integrated power supply for camera & display</li>
+              <li>Robust cabling & connectors for signal transmission</li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag">Software</span>
+            <ul class="list">
+              <li>Digital map interface for coil yard layout</li>
+              <li>Manual coil location input & updates</li>
+              <li>Operator UI for control & monitoring</li>
+              <li>Real‑time data processing & location tracking</li>
+              <li>System diagnostics & update management</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Live Feed (Placeholder)</h2>
+        <div class="video" aria-label="Live feed placeholder">
+          <div class="glass">
+            <p><strong>Connect your camera feed here.</strong></p>
+            <p class="muted">Replace this placeholder with an <code>&lt;img&gt;</code> (MJPEG), <code>&lt;video&gt;</code> (HLS/MP4), or a vendor widget. RTSP requires a gateway (e.g., RTSP → HLS).</p>
+            <p class="muted">Example: <code>&lt;video src="feed.m3u8" controls autoplay muted&gt;&lt;/video&gt;</code></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Real‑Time Monitoring & Coil Mapping Workflow</h2>
+      <ol class="list" style="counter-reset:step">
+        <li>Camera captures live ground video</li>
+        <li>Video feed transmitted to operator cabin</li>
+        <li>Operator monitors rigger signals & safety</li>
+        <li>Digital map used to locate or add coils</li>
+        <li>Coil data stored and updated for future reference</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Digital Coil Yard Map (Interactive)</h2>
+      <p class="muted">LOCATION INSTRUCTION:<br/>For one layer: <span class="pill">ZONE, COLUMN – ROW</span> • For two layers: <span class="pill">ZONE, COLUMN – ROW of Coil 1 / ROW of Coil 2</span></p>
+
+      <form id="coilForm" autocomplete="off">
+        <div class="fields">
+          <div>
+            <label for="zone">Zone</label>
+            <select id="zone" required>
+              <option value="A">A</option>
+              <option value="B">B</option>
+            </select>
+          </div>
+          <div>
+            <label for="column">Column</label>
+            <select id="column" required></select>
+          </div>
+          <div>
+            <label for="row">Row (Coil 1)</label>
+            <select id="row" required></select>
+          </div>
+          <div>
+            <label for="row2">Row (Coil 2 - optional)</label>
+            <select id="row2"><option value="">—</option></select>
+          </div>
+          <div>
+            <label for="coilId">Coil ID / Heat No.</label>
+            <input id="coilId" placeholder="e.g., B4-3/4 or HEAT123" />
+          </div>
+          <div>
+            <label for="notes">Notes</label>
+            <input id="notes" placeholder="grade, width, weight, etc." />
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="submit" class="primary">Add / Update Location</button>
+          <button type="button" id="removeBtn" class="secondary">Remove from Location</button>
+          <button type="button" id="clearAll" class="secondary" title="Clears all coils from the map">Clear All</button>
+        </div>
+      </form>
+
+      <div class="map-wrap" style="margin-top:16px">
+        <div id="map" class="map-grid"></div>
+        <details class="card">
+          <summary><strong>Stored Coils (local)</strong></summary>
+          <div id="list"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 CGL‑PRODUCTION • Digital Coil Mapping UI (static, client‑side). Data persists in this browser via localStorage.
+  </footer>
+
+  <script>
+    /* ======== CONFIG ======== */
+    const CONFIG = {
+      zones: {
+        A: { cols: 5, rows: 4 },
+        B: { cols: 5, rows: 4 }
+      }
+    };
+
+    /* ======== STATE ======== */
+    const key = 'coil-map-state-v1';
+    let state = load();
+
+    function load(){ try{ return JSON.parse(localStorage.getItem(key)) || { coils: [] }; } catch { return { coils: [] }; } }
+    function save(){ localStorage.setItem(key, JSON.stringify(state)); renderList(); }
+
+    /* ======== ELEMENTS ======== */
+    const mapEl = document.getElementById('map');
+    const listEl = document.getElementById('list');
+    const form = document.getElementById('coilForm');
+    const zoneSel = document.getElementById('zone');
+    const colSel = document.getElementById('column');
+    const rowSel = document.getElementById('row');
+    const row2Sel = document.getElementById('row2');
+    const coilId = document.getElementById('coilId');
+    const notes = document.getElementById('notes');
+
+    const exportBtn = document.getElementById('exportJson');
+    const importBtn = document.getElementById('importJsonBtn');
+    const importFile = document.getElementById('importJsonFile');
+    const removeBtn = document.getElementById('removeBtn');
+    const clearAll = document.getElementById('clearAll');
+
+    /* ======== INIT SELECTS ======== */
+    function populateSelects(){
+      const z = zoneSel.value;
+      const { cols, rows } = CONFIG.zones[z];
+      colSel.innerHTML = '';
+      rowSel.innerHTML = '';
+      row2Sel.innerHTML = '<option value="">—</option>';
+      for(let c=1;c<=cols;c++){
+        const o = document.createElement('option'); o.value=c; o.textContent=c; colSel.appendChild(o);
+      }
+      for(let r=1;r<=rows;r++){
+        const o1 = document.createElement('option'); o1.value=r; o1.textContent=r; rowSel.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value=r; o2.textContent=r; row2Sel.appendChild(o2);
+      }
+    }
+    zoneSel.addEventListener('change', populateSelects);
+    populateSelects();
+
+    /* ======== RENDER MAP ======== */
+    function renderMap(){
+      mapEl.innerHTML='';
+      for(const [zoneName, cfg] of Object.entries(CONFIG.zones)){
+        const zone = document.createElement('div');
+        zone.className='zone';
+        const h = document.createElement('h3'); h.textContent = `Zone ${zoneName}`;
+        const cells = document.createElement('div'); cells.className='cells';
+        cells.style.setProperty('--cols', cfg.cols);
+        for(let r=1;r<=cfg.rows;r++){
+          const row = document.createElement('div'); row.className='row'; row.style.setProperty('--cols', cfg.cols);
+          for(let c=1;c<=cfg.cols;c++){
+            const cell = document.createElement('div'); cell.className='cell';
+            cell.dataset.zone = zoneName; cell.dataset.col = c; cell.dataset.row = r;
+            const badge = document.createElement('div'); badge.className='badge'; badge.textContent=`C${c}-R${r}`;
+            const stack = document.createElement('div'); stack.className='stack';
+            const coilsHere = state.coils.find(x=>x.zone===zoneName && x.col===c && ((x.row===r) || (x.row2===r)) );
+            if(coilsHere){
+              cell.classList.add('occupied');
+              if(coilsHere.row2) cell.classList.add('two');
+              cell.title = coilsHere.id || `${zoneName}${c}-${coilsHere.row}${coilsHere.row2?'/'+coilsHere.row2:''}`;
+              const dot1 = document.createElement('div'); dot1.className='dot l1'; stack.appendChild(dot1);
+              if(coilsHere.row2){ const dot2 = document.createElement('div'); dot2.className='dot l2'; stack.appendChild(dot2); }
+              cell.appendChild(document.createTextNode(coilsHere.id || 'Occupied'));
+            } else {
+              cell.appendChild(document.createTextNode('Empty'));
+            }
+            cell.appendChild(badge); cell.appendChild(stack);
+            cell.addEventListener('click',()=>{
+              zoneSel.value=zoneName; populateSelects();
+              colSel.value=c; rowSel.value=r; row2Sel.value=''; coilId.focus();
+            });
+            row.appendChild(cell);
+          }
+          cells.appendChild(row);
+        }
+        zone.appendChild(h); zone.appendChild(cells); mapEl.appendChild(zone);
+      }
+    }
+
+    /* ======== RENDER LIST ======== */
+    function renderList(){
+      listEl.innerHTML='';
+      if(!state.coils.length){ listEl.innerHTML = '<p class="muted">No coils stored yet.</p>'; return; }
+      const ul = document.createElement('ul'); ul.className='list';
+      for(const x of state.coils){
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>Zone ${x.zone} • C${x.col} – R${x.row}${x.row2?'/R'+x.row2:''}</strong><br/><span class="muted">ID: ${x.id||'—'} • ${x.notes||''}</span>`;
+        ul.appendChild(li);
+      }
+      listEl.appendChild(ul);
+    }
+
+    /* ======== ADD / UPDATE ======== */
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const z = zoneSel.value; const c = Number(colSel.value); const r1 = Number(rowSel.value); const r2 = row2Sel.value? Number(row2Sel.value): null;
+      const id = coilId.value.trim(); const n = notes.value.trim();
+      // remove any existing coil at this exact location
+      state.coils = state.coils.filter(x=>!(x.zone===z && x.col===c));
+      state.coils.push({ zone:z, col:c, row:r1, row2:r2, id, notes:n, ts: Date.now() });
+      save(); renderMap(); form.reset(); populateSelects();
+    });
+
+    /* ======== REMOVE ======== */
+    removeBtn.addEventListener('click',()=>{
+      const z = zoneSel.value; const c = Number(colSel.value);
+      const before = state.coils.length;
+      state.coils = state.coils.filter(x=>!(x.zone===z && x.col===c));
+      if(before !== state.coils.length){ save(); renderMap(); alert('Removed coil(s) at Zone '+z+ ' Column '+c); }
+      else alert('No coil found at the selected Zone/Column.');
+    });
+
+    /* ======== CLEAR ALL ======== */
+    clearAll.addEventListener('click',()=>{
+      if(confirm('Clear ALL coils from this map?')){ state.coils=[]; save(); renderMap(); }
+    });
+
+    /* ======== EXPORT / IMPORT ======== */
+    exportBtn.addEventListener('click',()=>{
+      const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='coil-map-export.json'; a.click(); URL.revokeObjectURL(url);
+    });
+    importBtn.addEventListener('click',()=> importFile.click());
+    importFile.addEventListener('change',(e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { try{ state = JSON.parse(reader.result); save(); renderMap(); alert('Import complete.'); } catch{ alert('Invalid JSON file.'); } };
+      reader.readAsText(f);
+    });
+
+    // Initial render
+    renderMap(); renderList();
+  </script>
+</body>
+</html>
